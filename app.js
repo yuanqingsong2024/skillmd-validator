@@ -166,6 +166,9 @@
     var passes = [];
     function error(title, detail) { issues.push({ level: "error", title: title, detail: detail }); }
     function warning(title, detail) { issues.push({ level: "warning", title: title, detail: detail }); }
+    function securityWarning(severity, title, detail) {
+      issues.push({ level: "warning", category: "security", severity: severity, title: title, detail: detail });
+    }
     function suggestion(title, detail) { issues.push({ level: "suggestion", title: title, detail: detail }); }
 
     var raw = typeof text === "string" ? text : "";
@@ -189,7 +192,7 @@
     if (!fm.present) {
       error("No YAML frontmatter found",
         "The Agent Skills specification requires SKILL.md to start with YAML frontmatter delimited by --- lines. Add a --- block at the very top of the file with at least `name` and `description`.");
-      runSecurityScan(raw, error, warning);
+      runSecurityScan(raw, error, securityWarning);
       return { issues: issues, passes: passes, fields: {}, stats: stats };
     }
     passes.push("Frontmatter block is present.");
@@ -351,7 +354,7 @@
     }
 
     /* --- Security scan (heuristics — not spec rules) --- */
-    runSecurityScan(raw, error, warning, allowedTools);
+    runSecurityScan(raw, error, securityWarning, allowedTools);
 
     return { issues: issues, passes: passes, fields: fields, stats: stats };
 
@@ -361,17 +364,17 @@
 
       var pipe = t.match(/\b(curl|wget)\b[^\n|]*\|\s*(sudo\s+)?(bash|sh|zsh|fish)\b/);
       if (pipe) {
-        warn("Remote script piped straight into a shell",
+        warn("high", "Remote script piped straight into a shell",
           "Found `" + pipe[0].trim().slice(0, 80) + "` on line " + lineNumberAt(t, t.indexOf(pipe[0])) + ". A `curl | bash` / `wget | sh` step executes whatever the server returns, with no chance to review it. Download the script first, inspect it, pin a version or checksum, then run it.");
       }
       var rm = t.match(/\brm\s+-[a-zA-Z]*r[a-zA-Z]*f\b|\brm\s+-[a-zA-Z]*f[a-zA-Z]*r\b/);
       if (rm) {
-        warn("Recursive force-delete command (rm -rf)",
+        warn("high", "Recursive force-delete command (rm -rf)",
           "Found `" + rm[0] + "` on line " + lineNumberAt(t, t.indexOf(rm[0])) + ". If an agent runs this with a wrong or empty variable, it can delete far more than intended. Scope it to an explicit path and prefer a trash/move step for anything destructive.");
       }
       var sudo = t.match(/\bsudo\s+\S+/);
       if (sudo) {
-        warn("sudo usage in the skill",
+        warn("medium", "sudo usage in the skill",
           "Found a `sudo` command on line " + lineNumberAt(t, t.indexOf(sudo[0])) + ". Skills that elevate privileges deserve extra review: make sure the elevated command is narrow, expected, and explained to the user before it runs.");
       }
       INVISIBLE_CHARS.forEach(function (entry) {
@@ -379,17 +382,17 @@
         if (m) {
           // A single leading BOM at position 0 is a file encoding artefact, not content.
           if (entry.label.indexOf("U+FEFF") === 0 && t.charCodeAt(0) === 0xFEFF && m.length === 1) return;
-          warn("Invisible Unicode characters found: " + entry.label,
+          warn("medium", "Invisible Unicode characters found: " + entry.label,
             "Found " + m.length + " occurrence(s), first on line " + lineNumberAt(t, t.search(entry.re)) + ". Invisible characters can hide instructions from human reviewers while agents still read them. Remove them unless you can explain exactly why they are there.");
         }
       });
       if (at) {
         if (/\*/.test(at) || /\(\s*\*\s*\)/.test(at)) {
-          warn("allowed-tools is very broad (wildcard)",
+          warn("medium", "allowed-tools is very broad (wildcard)",
             "`allowed-tools` is \"" + at + "\". A wildcard pre-approves tools without per-use checks, which removes a safety gate. List only the specific tools this skill actually needs (the field is experimental, but the risk is real).");
         }
         if (/\bBash\s*\(\s*\*\s*\)/.test(at)) {
-          warn("allowed-tools pre-approves arbitrary shell commands",
+          warn("high", "allowed-tools pre-approves arbitrary shell commands",
             "Bash(*) means the agent may run any shell command without asking. Replace it with the narrowest patterns that still let the skill work, e.g. Bash(git status) style entries if your agent supports them.");
         }
       }
@@ -415,8 +418,8 @@
       var verdict;
       if (!input.value.trim()) verdict = "Paste a SKILL.md to see your report.";
       else if (counts.error) verdict = "Not yet valid — fix the " + counts.error + " error" + (counts.error > 1 ? "s" : "") + " first.";
-      else if (counts.warning) verdict = "Spec-valid, but review the " + counts.warning + " security warning" + (counts.warning > 1 ? "s" : "") + " before you ship it.";
-      else verdict = "Looks good — no errors or security warnings found.";
+      else if (counts.warning) verdict = "Spec-valid, but review the " + counts.warning + " warning" + (counts.warning > 1 ? "s" : "") + " before you ship it.";
+      else verdict = "Looks good — no errors or warnings found.";
       summary.innerHTML = "<strong>" + verdict + "</strong>" +
         "<span class=\"counts\">" + counts.error + " errors · " + counts.warning + " warnings · " +
         counts.suggestion + " suggestions · " + res.passes.length + " checks passed" +
@@ -424,8 +427,84 @@
         "</span>";
       report.appendChild(summary);
 
-      [["error", "Errors — violates the official spec"], ["warning", "Warnings — security & safety heuristics"], ["suggestion", "Suggestions — best practice, not official rules"]].forEach(function (pair) {
-        var list = res.issues.filter(function (i) { return i.level === pair[0]; });
+      var hasInput = !!input.value.trim();
+
+      /* Badge: only on a fully clean report (0 errors, 0 warnings). */
+      if (hasInput && !counts.error && !counts.warning) {
+        var badgeBox = document.createElement("div");
+        badgeBox.className = "badge-box";
+        var badgeImg = document.createElement("img");
+        badgeImg.src = "badge.svg";
+        badgeImg.alt = "SKILL.md checked";
+        badgeImg.width = 148;
+        badgeImg.height = 20;
+        var snippet = document.createElement("input");
+        snippet.type = "text";
+        snippet.readOnly = true;
+        snippet.className = "badge-snippet";
+        snippet.value = "[![SKILL.md checked](https://skillmdvalidator.com/badge.svg)](https://skillmdvalidator.com)";
+        var copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "badge-copy";
+        copyBtn.textContent = "Copy badge Markdown";
+        copyBtn.addEventListener("click", function () {
+          snippet.select();
+          function done() { copyBtn.textContent = "Copied"; }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(snippet.value).then(done, function () {
+              document.execCommand("copy"); done();
+            });
+          } else {
+            document.execCommand("copy"); done();
+          }
+        });
+        var badgeNote = document.createElement("p");
+        badgeNote.className = "badge-note";
+        badgeNote.textContent = "This badge is a self-declaration by whoever pastes it — it means they ran this check, and anyone can paste the snippet without validating. skillmdvalidator.com does not verify badges server-side. To check a skill yourself, paste its SKILL.md above and re-run.";
+        badgeBox.appendChild(badgeImg);
+        badgeBox.appendChild(snippet);
+        badgeBox.appendChild(copyBtn);
+        badgeBox.appendChild(badgeNote);
+        report.appendChild(badgeBox);
+      }
+
+      /* Security scan section: verdict from security findings only. */
+      if (hasInput) {
+        var sec = res.issues.filter(function (i) { return i.category === "security"; });
+        var secHigh = sec.some(function (i) { return i.severity === "high"; });
+        var sh = document.createElement("h3");
+        sh.className = "group-title security";
+        sh.textContent = "Security scan";
+        report.appendChild(sh);
+        var sv = document.createElement("p");
+        sv.className = "security-verdict " + (secHigh ? "high" : sec.length ? "medium" : "clean");
+        sv.textContent = secHigh ? "Do not install until fixed"
+          : sec.length ? "Review and fix first"
+          : "No known risk patterns found. This is not a safety guarantee — read the full skill before installing.";
+        report.appendChild(sv);
+        if (sec.length) {
+          var sul = document.createElement("ul");
+          sul.className = "issues";
+          sec.forEach(function (i) {
+            var li = document.createElement("li");
+            li.className = "issue warning";
+            var t = document.createElement("strong");
+            t.textContent = i.title;
+            var d = document.createElement("p");
+            d.textContent = i.detail;
+            li.appendChild(t); li.appendChild(d);
+            sul.appendChild(li);
+          });
+          report.appendChild(sul);
+        }
+        var sfoot = document.createElement("p");
+        sfoot.className = "security-foot";
+        sfoot.innerHTML = "Before installing any skill, run through the <a href=\"https://skillmdvalidator.com/skill-md-security-checklist.html\">install checklist</a>. Want a deeper semantic review? The paid <a href=\"https://skillhq.dev/skills/yuanqingsong/skill-md-security-auditor\">SKILL.md Security Auditor</a> runs inside your own agent.";
+        report.appendChild(sfoot);
+      }
+
+      [["error", "Errors — violates the official spec"], ["warning", "Warnings — likely problems"], ["suggestion", "Suggestions — best practice, not official rules"]].forEach(function (pair) {
+        var list = res.issues.filter(function (i) { return i.level === pair[0] && i.category !== "security"; });
         if (!list.length) return;
         var h = document.createElement("h3");
         h.className = "group-title " + pair[0];

@@ -415,3 +415,15 @@ footer.site p { margin: 8px 0; max-width: 60rem; }
   section.content h2 { font-size: 1.32rem; }
   th, td { padding: 9px 10px; font-size: 0.87rem; }
 }
+
+/* ---------- Security scan + badge ---------- */
+.group-title.security { color: var(--warning); }
+.security-verdict { font-weight: 600; margin: 0.25rem 0 0.75rem; }
+.security-verdict.high { color: var(--error); }
+.security-verdict.medium { color: var(--warning); }
+.security-verdict.clean { color: var(--pass); font-weight: 500; }
+.security-foot { color: var(--muted); font-size: 0.9rem; }
+.badge-box { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 0.75rem 0 1rem; padding: 0.9rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.badge-snippet { flex: 1 1 320px; font-family: var(--mono); font-size: 0.8rem; padding: 0.45rem 0.6rem; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 6px; }
+.badge-copy { padding: 0.45rem 0.8rem; color: var(--ink); background: var(--surface-3); border: 1px solid var(--line-strong); border-radius: 6px; cursor: pointer; }
+.badge-note { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 0.85rem; }
