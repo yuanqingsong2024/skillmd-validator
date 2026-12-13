@@ -18,7 +18,7 @@ jobs:
     env:
       INDEXNOW_KEY: 02524e8ba61a4f19fc5d7be853e3f1b0
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Submit sitemap URLs to IndexNow
         run: |
           python3 - <<'PYEOF'
