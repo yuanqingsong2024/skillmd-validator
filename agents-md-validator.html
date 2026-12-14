@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGENTS.md Validator — Free Online Checker for AGENTS.md &amp; CLAUDE.md</title>
+<meta name="description" content="Free, private AGENTS.md and CLAUDE.md checker. Lint your agent instruction file for length, structure, missing commands, vague rules and risky patterns — security scan included, all in your browser, nothing is uploaded.">
+<link rel="canonical" href="https://skillmdvalidator.com/agents-md-validator.html">
+<meta property="og:title" content="AGENTS.md Validator — Free Online Checker for AGENTS.md &amp; CLAUDE.md">
+<meta property="og:description" content="Lint your AGENTS.md or CLAUDE.md against published best practice, estimate its token cost, and scan for secrets and risky commands. Free, no sign-up, runs 100% in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://skillmdvalidator.com/agents-md-validator.html">
+<meta property="og:image" content="https://skillmdvalidator.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://skillmdvalidator.com/og-image.png">
+<link rel="stylesheet" href="style.css">
+<!-- Google tag (gtag.js) - page visits only; file contents are never sent. -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-309C665CHX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-309C665CHX');
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "AGENTS.md Validator",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Web browser",
+      "url": "https://skillmdvalidator.com/agents-md-validator.html",
+      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+      "description": "Free, private AGENTS.md and CLAUDE.md checker: best-practice lint for length, structure, commands and wording, plus a security scan for secrets and risky commands — all in your browser, nothing uploaded."
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is there an official AGENTS.md specification to validate against?",
+          "acceptedAnswer": {"@type": "Answer", "text": "No. AGENTS.md is plain Markdown with no required fields and no formal schema, so there is nothing to conform to in the way a SKILL.md conforms to the Agent Skills specification. This tool is a best-practices linter: its checks come from agent vendors' published guidance (for example keeping instruction files under 200 lines) plus security pattern matching. Anything it reports is labelled as an error, warning or suggestion so you can judge for yourself."}
+        },
+        {
+          "@type": "Question",
+          "name": "Is my AGENTS.md uploaded anywhere?",
+          "acceptedAnswer": {"@type": "Answer", "text": "No. All checking runs in JavaScript on this page, on your device. Your file contents are never uploaded, analyzed, or stored anywhere. Anonymous page visits are counted with Google Analytics; that counts visits only and never sees your file contents."}
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between AGENTS.md and CLAUDE.md?",
+          "acceptedAnswer": {"@type": "Answer", "text": "They do the same job — standing instructions an agent reads in every conversation — for different tools. AGENTS.md is the cross-tool convention read by Codex, GitHub Copilot, Cursor and others; CLAUDE.md is Claude Code's file. Claude Code can import an AGENTS.md with an @AGENTS.md line, which is a common way to keep one shared file. This checker applies the same rules to both, with one difference: @path imports only expand in Claude Code, so they are flagged in AGENTS.md mode."}
+        },
+        {
+          "@type": "Question",
+          "name": "Why does length matter so much?",
+          "acceptedAnswer": {"@type": "Answer", "text": "The whole file is loaded into context in every conversation, so every line is a standing token cost, and long files dilute the rules that matter. Claude Code's published guidance is to keep instruction files under 200 lines, and some agents cap how much they read (Codex documents a 32 KiB limit) and silently truncate the rest."}
+        },
+        {
+          "@type": "Question",
+          "name": "Does a clean report mean my file is safe or correct?",
+          "acceptedAnswer": {"@type": "Answer", "text": "No. A clean report means none of this tool's known risky patterns were found and the file follows the structural best practice it checks. It is a first pass, not an audit: an instruction file can be perfectly formatted and still tell an agent to do harmful things in plain language. Always read other people's instruction files in full before letting an agent follow them."}
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+
+<header class="site">
+  <span class="hero-badge"><span class="dot"></span>FREE · NO SIGN-UP · RUNS 100% IN YOUR BROWSER</span>
+  <h1>AGENTS.md <span class="grad">Validator</span></h1>
+  <p class="tagline">Lint your <code>AGENTS.md</code> or <code>CLAUDE.md</code> against published best practice, estimate the token cost it adds to every session, and catch secrets and risky commands before you commit it.</p>
+  <ul class="hero-points">
+    <li><b>Best-practice lint</b> — length, structure, commands, wording</li>
+    <li><b>Security scan</b> — secrets, pipe-to-shell, invisible characters</li>
+    <li><b>Token estimate</b> — see what the file costs per session</li>
+  </ul>
+  <span class="privacy-note"><span class="lock-dot"></span><span><strong>100% private:</strong> your file is checked locally in your browser and is never uploaded, stored, or sent to a server. Only anonymous page visits are counted.</span></span>
+</header>
+
+<main>
+  <section class="tool" aria-label="AGENTS.md validator tool">
+    <label>File type</label>
+    <div class="btn-row" style="margin-top:0">
+      <button type="button" class="primary" data-file-type="agents" aria-pressed="true">AGENTS.md</button>
+      <button type="button" data-file-type="claude" aria-pressed="false">CLAUDE.md</button>
+    </div>
+
+    <label for="agents-input">Your instruction file</label>
+    <textarea id="agents-input" spellcheck="false" placeholder="Paste the full contents of your AGENTS.md or CLAUDE.md file here…"></textarea>
+
+    <label for="agents-file">…or load a file from your device</label>
+    <input type="file" id="agents-file" accept=".md,.markdown,.txt,text/markdown,text/plain">
+    <p class="hint">The file is read locally into the box above — it never leaves your device.</p>
+
+    <div class="btn-row">
+      <button type="button" class="primary" id="agents-validate-btn">Check</button>
+      <button type="button" id="agents-load-clean">Load a clean example</button>
+      <button type="button" id="agents-load-flawed">Load an example with problems</button>
+    </div>
+    <p class="hint">The “problems” example has vague rules, a path tied to one computer, a <code>curl | bash</code> step, an <code>rm -rf</code> and a fake API key — see how the report flags each one. Results update as you type.</p>
+
+    <div id="agents-report" aria-live="polite"></div>
+  </section>
+
+  <section class="content">
+    <p class="eyebrow">BASICS</p>
+    <h2>What is an AGENTS.md file?</h2>
+    <p><code>AGENTS.md</code> is a Markdown file at the root of a repository that tells coding agents how to work in it: the exact commands to install, build and test, the conventions to follow, and the limits not to cross. It is read by a growing list of tools — OpenAI Codex, GitHub Copilot, Cursor and others — while Claude Code reads the equivalent <code>CLAUDE.md</code> (and can import an <code>AGENTS.md</code> with an <code>@AGENTS.md</code> line, a common way to keep one shared file).</p>
+    <p>Unlike <a href="/">SKILL.md</a>, which has a formal specification, AGENTS.md is deliberately plain Markdown with no required fields. So this page is honestly a <strong>best-practices linter</strong>, not a spec validator: it checks your file against the guidance agent vendors publish, and scans it for the risky patterns that should never sit in a committed instruction file.</p>
+
+    <p class="eyebrow">WHY IT MATTERS</p>
+    <h2>Why check an instruction file?</h2>
+    <p><strong>It is read in every conversation.</strong> The whole file sits in context for every session, so length is a standing token cost and bloat dilutes the rules that matter. Claude Code’s published guidance is to keep instruction files under 200 lines; some agents cap how much they read (Codex documents a 32 KiB limit) and silently truncate the rest — rules at the end of an over-long file may never be seen.</p>
+    <p><strong>Missing commands make agents guess.</strong> The most useful content is the exact install, build and test commands. Without them, an agent invents plausible ones — and a guessed test command is how broken code gets committed with confidence.</p>
+    <p><strong>Vague rules don’t change behaviour.</strong> “Write clean code” and “be careful” give an agent nothing to act on. Specific rules — the formatter, the linter, the folder conventions — do.</p>
+    <p><strong>Instruction files are committed and shared.</strong> A pasted API key, a <code>curl | bash</code> setup step, or invisible Unicode hiding instructions from reviewers will be followed by every agent that opens the repo. That is worth catching before the commit, not after.</p>
+
+    <p class="eyebrow">REFERENCE</p>
+    <h2>What this checker looks for</h2>
+    <div class="table-card"><div class="table-scroll"><table>
+      <thead><tr><th>Check</th><th>Level</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Over 200 lines</td><td>Warning</td><td>Loaded in every conversation; published guidance is to stay under 200 lines.</td></tr>
+        <tr><td>Over 32 KiB</td><td>Warning</td><td>Some agents cap instruction files around 32 KiB and truncate the rest.</td></tr>
+        <tr><td>No ## sections, empty or repeated sections</td><td>Warning</td><td>Named sections let an agent find the part it needs; duplicates invite contradictions.</td></tr>
+        <tr><td>No exact commands found</td><td>Warning</td><td>Install/build/test commands are the highest-value content in the file.</td></tr>
+        <tr><td>Path tied to one computer (<code>/Users/…</code>, <code>C:\…</code>)</td><td>Warning</td><td>Breaks for every other contributor and agent environment.</td></tr>
+        <tr><td>Suspected secret (API key, token, private key)</td><td>Error</td><td>Committed instruction files are effectively public. Rotate and remove.</td></tr>
+        <tr><td><code>curl … | bash</code>, <code>rm -rf</code>, invisible Unicode</td><td>Error</td><td>Supply-chain and hidden-instruction risks every agent would inherit.</td></tr>
+        <tr><td><code>sudo</code></td><td>Warning</td><td>Don’t normalise privilege escalation in standing instructions.</td></tr>
+        <tr><td>Vague wording, long sections, @-imports in AGENTS.md</td><td>Suggestion</td><td>Specific beats taste; @path only expands in Claude Code.</td></tr>
+      </tbody>
+    </table></div></div>
+
+    <p class="eyebrow">COMPATIBILITY</p>
+    <h2>Which agents read which file?</h2>
+    <p>Checked against public documentation on 2026-12-14. Exact behaviour changes between versions, so confirm against your agent’s own docs if a file seems to be ignored.</p>
+    <div class="table-card"><div class="table-scroll"><table>
+      <thead><tr><th>Agent</th><th>Reads</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>OpenAI Codex</td><td><code>AGENTS.md</code></td><td>Root and nested files; the closest one wins. Documents a 32 KiB read limit.</td></tr>
+        <tr><td>GitHub Copilot</td><td><code>AGENTS.md</code></td><td>Also reads <code>.github/muse-instructions.md</code>.</td></tr>
+        <tr><td>Cursor</td><td><code>AGENTS.md</code></td><td>Also reads <code>.cursor/rules</code>.</td></tr>
+        <tr><td>Claude Code</td><td><code>CLAUDE.md</code></td><td>Import a shared file with an <code>@AGENTS.md</code> line inside CLAUDE.md.</td></tr>
+        <tr><td>Gemini CLI</td><td><code>GEMINI.md</code></td><td>Can be configured to read AGENTS.md instead.</td></tr>
+      </tbody>
+    </table></div></div>
+    <p>Writing skills as well as instructions? The companion <a href="/">SKILL.md Validator</a> checks skill files against the official Agent Skills specification, and the <a href="/skill-md-compatibility.html">compatibility guide</a> maps where each agent looks for skills.</p>
+
+    <p class="eyebrow">FAQ</p>
+    <h2>FAQ</h2>
+    <details>
+      <summary>Is there an official AGENTS.md specification to validate against?</summary>
+      <p>No. AGENTS.md is plain Markdown with no required fields and no formal schema, so there is nothing to conform to in the way a SKILL.md conforms to the Agent Skills specification. This tool is a best-practices linter: its checks come from agent vendors’ published guidance (for example keeping instruction files under 200 lines) plus security pattern matching. Anything it reports is labelled as an error, warning or suggestion so you can judge for yourself.</p>
+    </details>
+    <details>
+      <summary>Is my AGENTS.md uploaded anywhere?</summary>
+      <p>No. All checking runs in JavaScript on this page, on your device. Your file contents are never uploaded, analyzed, or stored anywhere. Anonymous page visits are counted with Google Analytics; that counts visits only and never sees your file contents.</p>
+    </details>
+    <details>
+      <summary>What is the difference between AGENTS.md and CLAUDE.md?</summary>
+      <p>They do the same job — standing instructions an agent reads in every conversation — for different tools. AGENTS.md is the cross-tool convention read by Codex, GitHub Copilot, Cursor and others; CLAUDE.md is Claude Code’s file. Claude Code can import an AGENTS.md with an <code>@AGENTS.md</code> line, which is a common way to keep one shared file. This checker applies the same rules to both, with one difference: @path imports only expand in Claude Code, so they are flagged in AGENTS.md mode.</p>
+    </details>
+    <details>
+      <summary>Why does length matter so much?</summary>
+      <p>The whole file is loaded into context in every conversation, so every line is a standing token cost, and long files dilute the rules that matter. Claude Code’s published guidance is to keep instruction files under 200 lines, and some agents cap how much they read (Codex documents a 32 KiB limit) and silently truncate the rest.</p>
+    </details>
+    <details>
+      <summary>Does a clean report mean my file is safe or correct?</summary>
+      <p>No. A clean report means none of this tool’s known risky patterns were found and the file follows the structural best practice it checks. It is a first pass, not an audit: an instruction file can be perfectly formatted and still tell an agent to do harmful things in plain language. Always read other people’s instruction files in full before letting an agent follow them.</p>
+    </details>
+  </section>
+</main>
+
+<footer class="site">
+  <p>AGENTS.md Validator is a free, unofficial tool from the <a href="/">SKILL.md Validator</a> site. It is not affiliated with Anthropic, OpenAI, GitHub, or any agent vendor. AGENTS.md has no formal specification; the checks here follow agent vendors’ published guidance and are labelled by severity so you can judge each one.</p>
+  <p>Guidance checked on 2026-12-14. Found a check this tool gets wrong? Fix your file where the check is right — and ignore it where your project knows better.</p>
+</footer>
+
+</div>
+<script src="agents-md.js"></script>
+</body>
+</html>
