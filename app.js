@@ -240,7 +240,7 @@
     }
 
     /* --- description (official rules) --- */
-    if (description === null || description === "") {
+    if (description === null || description.trim() === "") {
       error("Missing required field: description",
         "The spec makes `description` required and non-empty: it is what agents read to decide whether to activate the skill. Add 1-1024 characters describing what the skill does and when to use it.");
     } else {
@@ -278,8 +278,8 @@
 
     var compatibility = fieldValue(fields, "compatibility");
     if (compatibility !== null) {
-      if (compatibility === "") {
-        warning("compatibility field is empty", "If provided, the spec requires `compatibility` to be 1-500 characters. Describe the environment requirements, or remove the field if the skill has none.");
+      if (compatibility.trim() === "") {
+        error("compatibility field is empty", "If provided, the spec requires `compatibility` to be 1-500 characters. Describe the environment requirements, or remove the field if the skill has none.");
       } else if (compatibility.length > 500) {
         error("compatibility is too long (" + compatibility.length + " characters)",
           "The spec caps `compatibility` at 500 characters when the field is provided. Trim it to the essential environment requirements.");
