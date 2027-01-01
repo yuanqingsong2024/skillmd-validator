@@ -52,11 +52,11 @@
 
     <p class="eyebrow">STEP 2</p>
     <h2>Write a description agents can trigger on</h2>
-    <p>Agents load every installed skill's <code>name</code> and <code>description</code> at startup and use the description to decide when to activate the full skill. That makes the description the most important field in the file.</p>
+    <p>The specification describes skill discovery using <code>name</code> and <code>description</code>. Different agents handle discovery differently: <a href="https://learn.chatgpt.com/docs/build-skills#skill-descriptions-in-codex-cli" rel="noopener">Codex CLI 0.176.0+</a> omits descriptions from the initial list by default. Use a task-specific name and mention the skill explicitly if the task only matches its description. Descriptions are still required.</p>
     <ul>
       <li>Required, non-empty, 1–1,024 characters.</li>
       <li>Say what the skill does <em>and</em> when to use it, with specific keywords.</li>
-      <li>Keep it tight: name + description sit in the agent's context for every session, so a bloated description costs standing context on every run.</li>
+      <li>Keep it tight: concise descriptions save room in agents that include them in the initial skill list. They still help users understand when to invoke a skill; do not assume a fixed per-session token cost.</li>
     </ul>
     <p>Good description pattern: "Use when you need to [task] with [input/output]."</p>
 

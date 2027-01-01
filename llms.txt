@@ -1,12 +1,12 @@
 # SKILL.md Validator
 
-> Free online SKILL.md validator and security checker for Agent Skills files. Paste a SKILL.md file to check its frontmatter against the official spec, estimate the token cost it adds to every session, and scan for risky patterns — 100% in the browser, nothing is uploaded. A companion page lints AGENTS.md and CLAUDE.md instruction files the same way.
+> Free online SKILL.md validator and security checker for Agent Skills files. Paste a SKILL.md file to check its frontmatter against the official spec, estimate the name + description metadata token size (rough approximation, not actual per-session usage), and scan for risky patterns — 100% in the browser, nothing is uploaded. A companion page lints AGENTS.md and CLAUDE.md instruction files the same way.
 
 ## How it works
 
 1. Open https://skillmdvalidator.com/
 2. Paste your SKILL.md content (or drop the file) into the validator
-3. Get instant results: format errors, security warnings, best-practice suggestions, token estimate
+3. Get instant results: format errors, security warnings, best-practice suggestions, metadata size estimate
 4. Fix the issues and re-check until the report is clean
 
 For agent instruction files, open https://skillmdvalidator.com/agents-md-validator.html and paste your AGENTS.md or CLAUDE.md. AGENTS.md has no formal specification, so that page is a best-practices linter (length, structure, commands, wording) plus the same security scan.

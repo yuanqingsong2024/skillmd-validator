@@ -18,6 +18,9 @@ test('the shipped valid example passes and reports metadata size', () => {
   const result = validateSkill(VALID_EXAMPLE, 'pdf-table-extractor');
   assert.deepEqual(result.issues, []);
   assert.equal(result.stats.approxTokens, Math.ceil((result.stats.nameChars + result.stats.descriptionChars) / 4));
+  const estimate = result.passes.find(p => p.startsWith('Metadata size estimated at'));
+  assert.match(estimate, /not actual session usage, quota or billing/);
+  assert.match(estimate, /Codex CLI 0\.176\.0\+ omits descriptions/);
 });
 test('frontmatter and required fields', () => {
   hasError('# Example', 'No YAML frontmatter');

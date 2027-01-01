@@ -346,11 +346,11 @@
         "The spec recommends keeping the main SKILL.md under 500 lines and moving detailed material into referenced files, because the whole body is loaded into context when the skill activates.");
     }
 
-    /* --- Standing token cost estimate (rough) --- */
+    /* --- Metadata token size estimate (rough) --- */
     stats.metadataChars = stats.nameChars + stats.descriptionChars;
     stats.approxTokens = Math.ceil(stats.metadataChars / 4);
     if (stats.metadataChars > 0) {
-      passes.push("Standing context cost estimated at ~" + stats.approxTokens + " tokens (name + description = " + stats.metadataChars + " characters, rough estimate at ~4 characters per token). Agents load this metadata for every installed skill at startup; the spec puts typical metadata at ~100 tokens.");
+      passes.push("Metadata size estimated at ~" + stats.approxTokens + " tokens (name + description = " + stats.metadataChars + " characters, rough estimate at ~4 characters per token). This is a size estimate when both fields are included, not actual session usage, quota or billing. Codex CLI 0.176.0+ omits descriptions from its initial list by default.");
     }
 
     /* --- Security scan (heuristics — not spec rules) --- */
@@ -423,7 +423,7 @@
       summary.innerHTML = "<strong>" + verdict + "</strong>" +
         "<span class=\"counts\">" + counts.error + " errors · " + counts.warning + " warnings · " +
         counts.suggestion + " suggestions · " + res.passes.length + " checks passed" +
-        (res.stats.metadataChars ? " · standing cost ≈ " + res.stats.approxTokens + " tokens (name + description, " + res.stats.metadataChars + " chars)" : "") +
+        (res.stats.metadataChars ? " · metadata size ≈ " + res.stats.approxTokens + " tokens (name + description, " + res.stats.metadataChars + " chars)" : "") +
         "</span>";
       report.appendChild(summary);
 

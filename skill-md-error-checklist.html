@@ -83,7 +83,7 @@ name: pdf-table-extractor</code></pre>
     <p class="eyebrow">ERROR 6</p>
     <h2>Missing, empty, or over-long <code>description</code></h2>
     <p><strong>What you see:</strong> the skill is registered but never triggers, or the checker flags the description.</p>
-    <p><strong>Why it happens:</strong> <code>description</code> is the trigger. Agents load every installed skill's name and description at startup and use the description to decide whether to activate the full skill. An empty description gives the agent nothing to match on; a description over 1,024 characters breaks the spec cap.</p>
+    <p><strong>Why it happens:</strong> <code>description</code> explains when to use the skill. It is required by the specification regardless of how an agent discovers skills; an empty or over-1,024-character description violates the rule.</p>
     <p><strong>Fix — bad vs. good:</strong></p>
     <pre><code># Bad: empty, or a vague one-liner that matches nothing
 description:
@@ -91,7 +91,7 @@ description:
 # Bad: a 1,500-character essay in the description field
 # Good: what it does + when to use it, in one tight paragraph
 description: Extract tables from PDF files into CSV. Use when the user asks to pull structured data out of a PDF, or when a PDF contains tabular data that needs to become a spreadsheet.</code></pre>
-    <p>Keep it specific: name the file type, the output, and the trigger situation. The standing cost matters too — name + description sit in the agent's context for every session, so a bloated description taxes every conversation, not just this skill.</p>
+    <p>Keep it specific: name the file type, the output, and the trigger situation. A concise description helps where agents include it in their initial skill list. <a href="https://learn.chatgpt.com/docs/build-skills#skill-descriptions-in-codex-cli" rel="noopener">Codex CLI 0.176.0+</a> defaults to names and locations only; if the task matches only the description, mention the skill explicitly or choose a more descriptive name that matches its folder.</p>
 
     <p class="eyebrow">ERROR 7</p>
     <h2><code>compatibility</code> over 500 characters</h2>
