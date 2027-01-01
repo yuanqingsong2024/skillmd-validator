@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SKILL.md Validator — Free Online Checker for Agent Skills Files</title>
-<meta name="description" content="Free, private SKILL.md validator. Paste your Agent Skills SKILL.md file to check frontmatter, name and description rules against the official spec, estimate its standing token cost, and scan for risky patterns — all in your browser, nothing is uploaded.">
+<meta name="description" content="Free, private SKILL.md validator. Paste your Agent Skills SKILL.md file to check frontmatter, name and description rules against the official spec, estimate its metadata token size, and scan for risky patterns — all in your browser, nothing is uploaded.">
 <!-- TODO(owner): replace the placeholder domain below with the real domain after launch. -->
 <link rel="canonical" href="https://skillmdvalidator.com/">
 <meta property="og:title" content="SKILL.md Validator — Free Online Checker for Agent Skills Files">
@@ -70,7 +70,7 @@
         {
           "@type": "Question",
           "name": "What does the token estimate mean?",
-          "acceptedAnswer": {"@type": "Answer", "text": "Agents load every installed skill's name and description at startup, before deciding what to use. The estimate here is deliberately rough — total characters of name + description divided by 4 (a common approximation of ~4 characters per token for English text). Treat it as a budget signal, not an exact tokenizer count: if one skill costs several hundred tokens of standing context, its description is probably doing too much."}
+          "acceptedAnswer": {"@type": "Answer", "text": "The estimate is the number of characters in name + description, divided by 4 and rounded up. This rough English-text approximation describes metadata size when an agent includes both fields in its initial list; it does not measure actual context use or predict quota or billing. Codex CLI 0.176.0 and later omit descriptions from the initial list by default, so the estimate is not a per-session cost for those default sessions."}
         },
         {
           "@type": "Question",
@@ -94,11 +94,11 @@
 <header class="site">
   <span class="hero-badge"><span class="dot"></span>FREE · NO SIGN-UP · RUNS 100% IN YOUR BROWSER</span>
   <h1>SKILL.md <span class="grad">Validator</span></h1>
-  <p class="tagline">Check your Agent Skills <code>SKILL.md</code> file against the official specification, estimate the token cost it adds to every session, and catch risky patterns before you ship it.</p>
+  <p class="tagline">Check your Agent Skills <code>SKILL.md</code> file against the official specification, estimate its metadata token size, and catch risky patterns before you ship it.</p>
   <ul class="hero-points">
     <li><b>Format check</b> — frontmatter rules from the official spec</li>
     <li><b>Security scan</b> — risky patterns flagged before you install</li>
-    <li><b>Token estimate</b> — see what each skill costs per session</li>
+    <li><b>Token estimate</b> — approximate name + description size</li>
   </ul>
   <span class="privacy-note"><span class="lock-dot"></span><span><strong>100% private:</strong> your SKILL.md file is checked locally in your browser and is never uploaded, stored, or sent to a server. Only anonymous page visits are counted.</span></span>
 </header>
@@ -129,14 +129,14 @@
     <p class="eyebrow">BASICS</p>
     <h2>What is a SKILL.md file?</h2>
     <p>Agent Skills are an open format for teaching AI agents new capabilities. A skill is a folder that contains a <code>SKILL.md</code> file — YAML frontmatter followed by Markdown instructions — plus optional <code>scripts/</code>, <code>references/</code>, and <code>assets/</code>. The format is defined by the <a href="https://agentskills.io/specification" rel="noopener">Agent Skills specification at agentskills.io</a> and is read by a growing list of agents, including Claude Code, OpenAI Codex, Cursor, and Gemini CLI.</p>
-    <p>Two frontmatter fields do the heavy lifting. <code>name</code> is the skill’s identifier, and <code>description</code> is the trigger: agents load the name and description of <em>every</em> installed skill at startup and use the description to decide whether to activate the full skill. A malformed name or an over-long description can make a skill invisible, unreliable, or rejected outright — often silently.</p>
+    <p>Two frontmatter fields do the heavy lifting. <code>name</code> is the skill’s identifier, and <code>description</code> is the trigger: the specification describes loading those fields for skill discovery, but agents and versions can differ. Descriptions remain required even when an agent does not include them in its initial list. A malformed name or an over-long description can make a skill invisible, unreliable, or rejected outright — often silently.</p>
 
     <p class="eyebrow">WHY IT MATTERS</p>
     <h2>Why validate before you ship?</h2>
     <p><strong>Discovery breaks quietly.</strong> If <code>name</code> doesn’t match the folder name, or <code>description</code> is empty, many agents simply never surface your skill — no error, no warning.</p>
     <p><strong>The spec has hard limits.</strong> Names are capped at 64 characters with a strict character set; descriptions are capped at 1,024 characters; <code>compatibility</code> at 500. Crossing a limit is exactly the kind of thing a 10-second check catches.</p>
     <p><strong>Skills carry real power — and real risk.</strong> A SKILL.md can tell an agent to run shell commands. Patterns like <code>curl … | bash</code>, <code>rm -rf</code>, wildcard <code>allowed-tools</code>, or invisible Unicode characters hiding instructions are worth catching in review, whether the risk is accidental or planted by a third-party skill you downloaded.</p>
-    <p><strong>Metadata isn’t free.</strong> Your name + description sit in the agent’s context for every session (the spec budgets roughly 100 tokens for typical metadata). This validator estimates that standing cost so you can keep descriptions tight.</p>
+    <p><strong>Metadata isn’t free.</strong> When an agent includes both name and description in its initial skill list, they consume context. The spec describes typical metadata as about 100 tokens. <a href="https://learn.chatgpt.com/docs/build-skills#skill-descriptions-in-codex-cli" rel="noopener">Codex CLI 0.176.0 and later</a> omit descriptions from that list by default. The validator estimates metadata size, not actual session usage, quota consumption, or savings.</p>
 
     <p class="eyebrow">REFERENCE</p>
     <h2>The official rules at a glance</h2>
@@ -195,7 +195,7 @@
       <li><strong>Agent not restarted.</strong> Most agents read the skill list at startup, so restart the agent after adding or renaming a skill.</li>
       <li><strong>Wrong file name.</strong> The file must be named exactly <code>SKILL.md</code> inside its folder — a renamed copy will not be picked up.</li>
       <li><strong>Folder renamed after validation.</strong> Renaming the folder breaks the name match; re-run the check with the new folder name.</li>
-      <li><strong>Trigger wording.</strong> If the skill loads but never activates, the <code>description</code> probably does not describe the situations it should trigger on — add a “Use when…” sentence with specific keywords.</li>
+      <li><strong>Trigger wording.</strong> Use a task-specific <code>name</code> and a concise description of when to use the skill. In <a href="https://learn.chatgpt.com/docs/build-skills#skill-descriptions-in-codex-cli" rel="noopener">Codex CLI 0.176.0+</a> with its default initial list, mention the skill explicitly if the task only matches its description.</li>
     </ul>
 
     <p class="eyebrow">FAQ</p>
@@ -214,7 +214,7 @@
     </details>
     <details>
       <summary>What does the token estimate mean?</summary>
-      <p>Agents load every installed skill’s <code>name</code> and <code>description</code> at startup, before deciding what to use. The estimate here is deliberately rough — total characters of name + description divided by 4 (a common approximation of ~4 characters per token for English text). Treat it as a budget signal, not an exact tokenizer count: if one skill costs several hundred tokens of standing context, its description is probably doing too much.</p>
+      <p>The estimate is the number of characters in name + description, divided by 4 and rounded up. This rough English-text approximation describes metadata size when an agent includes both fields in its initial list; it does not measure actual context use or predict quota or billing. Codex CLI 0.176.0 and later omit descriptions from the initial list by default, so the estimate is not a per-session cost for those default sessions.</p>
     </details>
     <details>
       <summary>Does a clean report mean a skill is safe to install?</summary>

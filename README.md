@@ -86,9 +86,9 @@ These are the tool’s own safety heuristics (warning level), with no spec basis
 - Invisible Unicode characters (U+200B–U+200D, U+FEFF mid-file, U+202A–U+202E directional overrides, U+2066–U+2069 isolates, U+2060, U+00AD)
 - Over-broad `allowed-tools`: any wildcard `*`, especially `Bash(*)`
 
-### Token cost estimate — rough by design
+### Metadata token size estimate — rough by design
 
-Standing cost = characters of `name` + `description` ÷ 4 (≈4 characters/token for English text), rounded up. The spec’s progressive-disclosure section puts typical metadata at ~100 tokens loaded at startup; the estimate exists to flag outliers, not to count tokens exactly.
+Metadata size estimate = characters of `name` + `description` ÷ 4 (≈4 characters/token for English text), rounded up. This is a rough size signal for agents that include both fields in their initial skill list. The [Agent Skills spec](https://agentskills.io/specification#progressive-disclosure) describes typical metadata as about 100 tokens. [Codex CLI 0.176.0+](https://learn.chatgpt.com/docs/build-skills#skill-descriptions-in-codex-cli) omits descriptions from the default initial list, and its actual list also includes locations. This calculation therefore does not measure actual prompt tokens, per-session costs, quota usage or savings. Descriptions remain required by the format.
 
 ### Cross-platform folder table (homepage)
 

@@ -35,6 +35,10 @@ def main():
             initial = page.evaluate("JSON.stringify(window.dataLayer || [])")
             page.locator("#load-valid").click()
             assert "0 errors" in page.locator("#report").inner_text()
+            assert "metadata size ≈" in page.locator("#report .counts").inner_text()
+            estimate = page.locator("#report").inner_text()
+            assert "not actual session usage, quota or billing" in estimate
+            assert "Codex CLI 0.176.0+" in estimate
             assert page.locator("#report .badge-box").count() == 1
             link = page.locator('#report a[href*="skill-md-security-auditor"]')
             assert link.count() == 1
@@ -53,6 +57,19 @@ def main():
             page.wait_for_function("document.querySelector('#skill-input').value.includes('Use when documenting tables.')")
             assert "0 errors" in page.locator("#report").inner_text()
             assert page.evaluate("JSON.stringify(window.dataLayer || [])") == initial
+
+            faq = page.locator("details").filter(has_text="What does the token estimate mean?")
+            faq.locator("summary").click()
+            answer = faq.locator("p").inner_text()
+            faq_json = page.evaluate("""() => JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@graph'].find(x => x['@type'] === 'FAQPage').mainEntity.find(x => x.name === 'What does the token estimate mean?').acceptedAnswer.text""")
+            assert answer == faq_json
+            assert "not measure actual context use" in answer
+            assert "omit descriptions from the initial list by default" in answer
+
+            for guide in ["how-to-write-a-skill-md.html", "skill-md-error-checklist.html"]:
+                page.goto(base + "/" + guide)
+                assert page.locator('a[href="https://learn.chatgpt.com/docs/build-skills#skill-descriptions-in-codex-cli"]').count() == 1
+                assert "Codex CLI 0.176.0+" in page.locator("main").inner_text()
 
             page.goto(base + "/agents-md-validator.html")
             initial_agents = page.evaluate("JSON.stringify(window.dataLayer || [])")
