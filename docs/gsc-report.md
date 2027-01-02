@@ -1,6 +1,6 @@
 # GSC 每日报告
 
-统计区间：2026-12-03 至 2026-12-30（GSC 数据延迟 2~3 天）
+统计区间：2026-12-04 至 2026-12-31（GSC 数据延迟 2~3 天）
 
 ## 收录状态（URL Inspection）
 
@@ -17,11 +17,11 @@
 
 | 页面 | 点击 | 曝光 | 点击率 | 平均排名 |
 |---|---:|---:|---:|---:|
-| https://skillmdvalidator.com/ | 3 | 92 | 3.3% | 43.5 |
+| https://skillmdvalidator.com/ | 3 | 53 | 5.7% | 39.8 |
 | https://skillmdvalidator.com/agents-md-validator.html | 0 | 2 | 0.0% | 13.5 |
 | https://skillmdvalidator.com/skill-md-compatibility.html | 0 | 2 | 0.0% | 5.5 |
-| https://skillmdvalidator.com/skill-md-error-checklist.html | 0 | 18 | 0.0% | 15.5 |
-| https://skillmdvalidator.com/skill-md-security-checklist.html | 0 | 7 | 0.0% | 70.1 |
+| https://skillmdvalidator.com/skill-md-error-checklist.html | 0 | 13 | 0.0% | 18.5 |
+| https://skillmdvalidator.com/skill-md-security-checklist.html | 0 | 3 | 0.0% | 80.0 |
 
 ## 热门查询词（近 28 天）
 
